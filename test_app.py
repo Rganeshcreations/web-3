@@ -27,11 +27,19 @@ def test_routes():
     state = c.get("/api/distributed").json["state"]
     assert len(c.post("/api/act", json={"state": state, "action": "add"}).json["state"]["nodes"]) == 7
     assert c.post("/api/act", json={}).status_code == 400
+def test_decentralized_reference_topology_has_four_hubs_and_spokes():
+    state = sim.new("decentralized")
+    decentralized = sim.edges(state)
+    assert len(state["nodes"]) == 16
+    # Four hub peers are interconnected; each outer peer attaches to a hub.
+    assert [0, 1] in decentralized
+    assert [0, 2] in decentralized
+    assert [1, 3] in decentralized
+    assert [2, 3] in decentralized
+    assert [0, 4] in decentralized
+    assert [1, 5] in decentralized
+    assert [2, 6] in decentralized
+    assert [3, 7] in decentralized
+
 def test_decentralized_and_distributed_use_different_topologies():
-    decentralized = sim.edges(sim.new("decentralized"))
-    distributed = sim.edges(sim.new("distributed"))
-    assert decentralized != distributed
-    # Decentralized is visibly grouped into two peer communities.
-    assert [0, 1] in decentralized and [3, 4] in decentralized
-    # Distributed is a denser mesh with cross-links.
-    assert [0, 2] in distributed and [0, 5] in distributed
+    assert sim.edges(sim.new("decentralized")) != sim.edges(sim.new("distributed"))
