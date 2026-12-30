@@ -59,9 +59,8 @@ function lab(root) {
       el("circle", { cx: x, cy: y, r: hub && n.id === 0 ? 34 : isPeerHub ? 18 : 10 }, g);
       el("text", { x, y: y + 4 }, g).textContent = root.id === "decentralized" && !isPeerHub ? "" : label(n.id);
       el("text", { x, y: y + 17 }, g).textContent = n.up ? "" : "failed";
-      const selectNode = () => { A.value = n.id; draw(); };
-      g.onclick = selectNode;
-      g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectNode(); } };
+      g.onclick = () => { A.value = n.id; };
+      g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); A.value = n.id; } };
     }
     for (const [sel, fallback] of [[A, 1], [B, 2]]) {
       if (!sel) continue;
@@ -70,16 +69,7 @@ function lab(root) {
       sel.value = nodes.some(n => String(n.id) === old) ? old : nodes[Math.min(fallback, nodes.length - 1)].id;
     }
     const down = nodes.filter(n => !n.up).length;
-    const online = nodes.length - down;
-    $(".status").textContent = hub && !up[0] ? "Service unavailable for all clients" : `${online} online, ${down} failed`;
-    const totalMetric = $(".metric-total");
-    const onlineMetric = $(".metric-online");
-    const failedMetric = $(".metric-failed");
-    if (totalMetric) totalMetric.textContent = nodes.length;
-    if (onlineMetric) onlineMetric.textContent = online;
-    if (failedMetric) failedMetric.textContent = down;
-    const statusLight = $(".status-light");
-    if (statusLight) statusLight.style.background = down || (hub && !up[0]) ? "var(--red)" : "var(--green)";
+    $(".status").textContent = hub && !up[0] ? "Service unavailable for all clients" : `${nodes.length - down} online, ${down} failed`;
     $(".parts").textContent = data.state.parts.map(p => p.owner === null ? `Part ${p.id}: lost` :
       `Part ${p.id}: Node ${p.owner}, copy ${p.copy === null ? "none" : "Node " + p.copy}`).join(" | ");
   }
@@ -116,10 +106,7 @@ function lab(root) {
     try {
       const res = await fetch("/api/act", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ state: data.state, action, a, b: B ? +B.value : null }) });
-      if (!res.ok) {
-        const error = await res.json().catch(() => ({}));
-        throw new Error(error.error || `Simulation request failed (HTTP ${res.status}).`);
-      }
+      if (!res.ok) throw new Error();
       const next = await res.json();
       if (id !== run) return;
       data = next; draw(); $(".log").innerHTML = "";
