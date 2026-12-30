@@ -34,10 +34,11 @@ def edges(s):
             hubs.append(hub)
             for peer in group[1:]:
                 links.add(tuple(sorted((hub, peer))))
-        if len(hubs) == 2:
-            links.add(tuple(sorted((hubs[0], hubs[1]))))
-        if len(groups) == 2 and len(groups[0]) > 1 and len(groups[1]) > 1:
-            links.add(tuple(sorted((groups[0][-1], groups[1][-1]))))
+        # Cross-cluster links are carried by multiple peers, not by one
+        # central backbone node. This keeps the clusters independently connected.
+        if len(groups) == 2:
+            for left_peer, right_peer in zip(groups[0][1:], groups[1][1:]):
+                links.add(tuple(sorted((left_peer, right_peer))))
         return [list(edge) for edge in sorted(links)]
 
     # Distributed: a mesh-like layout with ring links and cross-links.
