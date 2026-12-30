@@ -27,3 +27,11 @@ def test_routes():
     state = c.get("/api/distributed").json["state"]
     assert len(c.post("/api/act", json={"state": state, "action": "add"}).json["state"]["nodes"]) == 7
     assert c.post("/api/act", json={}).status_code == 400
+def test_decentralized_and_distributed_use_different_topologies():
+    decentralized = sim.edges(sim.new("decentralized"))
+    distributed = sim.edges(sim.new("distributed"))
+    assert decentralized != distributed
+    # Decentralized is visibly grouped into two peer communities.
+    assert [0, 1] in decentralized and [3, 4] in decentralized
+    # Distributed is a denser mesh with cross-links.
+    assert [0, 2] in distributed and [0, 5] in distributed

@@ -14,10 +14,23 @@ def name(s, i):
 def edges(s):
     ids = [n["id"] for n in s["nodes"]]
     if s["mode"] == "centralized":
+        # One central server is the only path between clients.
         return [[0, i] for i in ids if i]
-    found = {tuple(sorted((a, ids[(k + j) % len(ids)])))
-             for k, a in enumerate(ids) for j in (1, 2) if len(ids) > 1}
-    return sorted([list(e) for e in found if e[0] != e[1]])
+
+    if s["mode"] == "decentralized":
+        # Preserve Claude's original peer-to-peer ring with local links.
+        found = {tuple(sorted((a, ids[(k + j) % len(ids)])))
+                 for k, a in enumerate(ids) for j in (1, 2) if len(ids) > 1}
+        return sorted([list(e) for e in found if e[0] != e[1]])
+
+    # Distributed: a denser mesh with additional cross-links.
+    links = set()
+    for index, node_id in enumerate(ids):
+        for offset in (1, 2, 3):
+            other = ids[(index + offset) % len(ids)]
+            if node_id != other:
+                links.add(tuple(sorted((node_id, other))))
+    return [list(edge) for edge in sorted(links)]
 
 def live(s):
     return [n["id"] for n in s["nodes"] if n["up"]]

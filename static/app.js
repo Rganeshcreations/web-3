@@ -9,13 +9,29 @@ function lab(root) {
   let data, pos = {}, run = 0, paused = false, busy = false;
   const label = i => root.id === "centralized" && i === 0 ? "Server" : "Node " + i;
   function draw() {
-    const { nodes } = data.state, hub = root.id === "centralized";
-    const ring = nodes.filter(n => !(hub && n.id === 0));
-    ring.forEach((n, k) => {
-      const t = 2 * Math.PI * k / ring.length - Math.PI / 2;
-      pos[n.id] = [200 + 145 * Math.cos(t), 180 + 135 * Math.sin(t)];
-    });
-    if (hub) pos[0] = [200, 180];
+    const { nodes } = data.state, mode = root.id, hub = mode === "centralized";
+    if (hub) {
+      const clients = nodes.filter(n => n.id !== 0);
+      clients.forEach((n, k) => {
+        const t = 2 * Math.PI * k / clients.length - Math.PI / 2;
+        pos[n.id] = [200 + 145 * Math.cos(t), 180 + 135 * Math.sin(t)];
+      });
+      pos[0] = [200, 180];
+    } else if (mode === "decentralized") {
+      // Keep Claude's original circular peer-to-peer presentation.
+      nodes.forEach((n, k) => {
+        const angle = 2 * Math.PI * k / nodes.length - Math.PI / 2;
+        pos[n.id] = [200 + 145 * Math.cos(angle), 180 + 135 * Math.sin(angle)];
+      });
+    } else {
+      // Distributed nodes are spread across a grid to emphasize a shared mesh,
+      // rather than the two-cluster layout used by the decentralized model.
+      const columns = 3, rows = Math.ceil(nodes.length / columns);
+      nodes.forEach((n, k) => {
+        const col = k % columns, row = Math.floor(k / columns);
+        pos[n.id] = [75 + col * 125, rows === 1 ? 180 : 85 + row * (190 / (rows - 1))];
+      });
+    }
     const up = Object.fromEntries(nodes.map(n => [n.id, n.up]));
     svg.innerHTML = "";
     for (const [a, b] of data.edges)
