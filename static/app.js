@@ -57,7 +57,7 @@ function lab(root) {
         "aria-label": `Select ${label(n.id)}, ${n.up ? "online" : "failed"}` }, svg);
       const [x, y] = pos[n.id];
       el("circle", { cx: x, cy: y, r: hub && n.id === 0 ? 34 : isPeerHub ? 18 : 10 }, g);
-      el("text", { x, y: y + 4 }, g).textContent = label(n.id);
+      el("text", { x, y: y + 4 }, g).textContent = root.id === "decentralized" && !isPeerHub ? "" : label(n.id);
       el("text", { x, y: y + 17 }, g).textContent = n.up ? "" : "failed";
       g.onclick = () => { A.value = n.id; };
       g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); A.value = n.id; } };
