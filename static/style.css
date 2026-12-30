@@ -1,0 +1,20 @@
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#090b24;color:#e8eaff;font:16px/1.6 "Space Grotesk",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:-60px;z-index:-1;opacity:.25;background:radial-gradient(#4de1ff 1.5px,transparent 2px) 0 0/60px 60px,linear-gradient(60deg,transparent 49.6%,#6b5cff 50%,transparent 50.4%) 0 0/60px 60px;animation:drift 12s linear infinite}
+@keyframes drift{to{transform:translate(60px,60px)}}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:14px 5%;background:#10133acc}nav b{margin-right:auto}a{color:#4de1ff}
+header{text-align:center;padding:64px 5%}h1{font-size:clamp(2rem,7vw,4.5rem);line-height:1.1;margin:0}
+.pick{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+button,select{font:inherit;color:inherit;background:#1a1e52;border:1px solid #6b5cff;border-radius:8px;padding:8px 14px}
+button{cursor:pointer;transition:.2s}button:hover:enabled{border-color:#4de1ff;transform:translateY(-2px)}button:disabled{opacity:.45;cursor:wait}
+.pick button{font-size:1.25rem;font-weight:700;padding:20px 30px;min-width:240px}[aria-pressed=true]{background:#4c3fd1;border-color:#4de1ff}
+:focus-visible{outline:3px solid #4de1ff}
+main section,#compare{max-width:1100px;margin:auto;padding:24px 5%}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:24px;background:#10133a;border-radius:16px;padding:16px}
+svg{width:100%}.controls{display:flex;flex-wrap:wrap;gap:8px}
+.link{stroke:#6b5cff;stroke-width:2;stroke-dasharray:8 4;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-12}}
+.link.off{stroke:#555a7a;animation:none}.node{cursor:pointer}.node circle{fill:#1d2a6e;stroke:#4de1ff;stroke-width:3}
+.node.off circle{fill:#4a1830;stroke:#ff6b8a;stroke-dasharray:5}.node text{fill:#fff;font-size:11px;text-anchor:middle}.packet{fill:#4de1ff;pointer-events:none}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{border:1px solid #343a7a;padding:10px;text-align:left}
+@media(max-width:760px){.lab{grid-template-columns:1fr}.pick button{width:100%}}
+@media(prefers-reduced-motion:reduce){*,body::before{animation:none!important;transition:none!important}}
