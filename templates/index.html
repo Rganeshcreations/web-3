@@ -1,29 +1,52 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Web 3 with Blockchain</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css"></head><body>
-<nav><b>Web 3 with Blockchain</b><a href="#learn">Simulations</a><a href="#compare">Compare</a></nav>
-<header><h1>WEB 3 WITH BLOCKCHAIN</h1>
-<p>Understand how the digital world works: Centralized, Decentralized and Distributed Systems.</p>
-<div class="pick">{% for key, c in content.items() %}<button data-show="{{key}}" aria-pressed="false">{{c[0]|upper}}</button>{% endfor %}</div></header>
-<main id="learn">{% for key, c in content.items() %}
-<section id="{{key}}" hidden><h2>{{c[0]}} system</h2><p>{{c[1]}}</p>
-<div class="lab"><div><svg viewBox="0 0 400 360" role="group" aria-label="{{c[0]}} network diagram"></svg></div>
-<div><div class="controls">
-<label>From <select class="a"></select></label>{% if key!='centralized' %}<label>To <select class="b"></select></label>{% endif %}
-<button data-do="send">{{'Send request' if key=='centralized' else 'Send message'}}</button>
-{% if key=='decentralized' %}<button data-do="consensus">Run consensus</button>{% endif %}
-{% if key=='distributed' %}<button data-do="task">Distribute task</button>{% endif %}
-<button data-do="add">Add node</button><button data-do="remove">Remove selected</button>
-<button data-do="toggle">Fail / recover selected</button>
-{% if key=='centralized' %}<button data-do="server">Fail / recover server</button>{% endif %}
-<button class="pause">Pause</button><button class="reset">Reset</button></div>
-<p class="status" aria-live="polite"></p><ol class="log"></ol><p class="parts"></p></div></div>
-{% for q, a in c[2] %}<h3>{{q}}</h3><p>{{a}}</p>{% endfor %}
-<h3>Real-world examples</h3><p>{{c[3]}}</p>
-<h3>Rules and characteristics</h3><ul>{% for r in c[4] %}<li>{{r}}</li>{% endfor %}</ul></section>{% endfor %}</main>
-<section id="compare"><h2>Explain the difference</h2><div class="scroll"><table>
-{% for row in [('Feature','Centralized','Decentralized','Distributed'),('Authority','Central authority','Multiple independent authorities','Depends on architecture'),('Processing','Central location','Multiple independent participants','Multiple machines'),('Failure','Central failure can affect all','Depends on network design','Depends on redundancy'),('Control','Single authority','Shared or independent control','Depends on system design'),('Example','Traditional banking','Bitcoin','Distributed database')] %}
-<tr>{% set head = loop.first %}{% for cell in row %}{% if head %}<th>{{cell}}</th>{% else %}<td>{{cell}}</td>{% endif %}{% endfor %}</tr>{% endfor %}</table></div>
-<p>Decentralized and distributed are not opposites. Decentralized is about who controls; distributed is about where work and data live. Bitcoin is both.</p></section>
-<script src="/static/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d1b">
+  <title>Web 3 with Blockchain | Network Architecture Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav class="topbar"><a class="brand" href="#"><span class="brand-mark">W3</span><span>WEB 3 <small>BLOCKCHAIN LEARNING LAB</small></span></a><div class="nav-links"><a href="#learn">Network lab</a><a href="#compare">Compare</a></div></nav>
+<header class="hero">
+  <div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> INTERACTIVE NETWORK ARCHITECTURE</div>
+  <h1>See how the<br><span>digital world connects.</span></h1>
+  <p>Explore three network architectures through live diagrams. Send messages, simulate failures and understand how each system behaves.</p>
+  <div class="hero-points"><span>01 / Explore topology</span><span>02 / Run experiments</span><span>03 / Learn by doing</span></div></div>
+  <div class="hero-art" aria-hidden="true"><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div><i class="art-dot dot-one"></i><i class="art-dot dot-two"></i><i class="art-dot dot-three"></i><div class="art-core">W3</div></div>
+</header>
+<main>
+<section class="chooser"><div class="section-intro"><div><div class="eyebrow">CHOOSE A NETWORK</div><h2>Three architectures. One interactive lab.</h2></div><p>Select a model to open its topology and experiment controls.</p></div>
+<div class="pick">{% for key, c in content.items() %}<button class="choice choice-{{key}}" data-show="{{key}}" aria-pressed="false"><span class="choice-number">0{{loop.index}}</span><span class="choice-symbol">{% if key == 'centralized' %}◎{% elif key == 'decentralized' %}⌘{% else %}⠿{% endif %}</span><strong>{{c[0]}}</strong><small>{% if key == 'centralized' %}One central server coordinates clients.{% elif key == 'decentralized' %}Independent peers share authority.{% else %}Many machines share work and resources.{% endif %}</small><span class="choice-open">Open simulation ↗</span></button>{% endfor %}</div></section>
+<div id="learn" class="learning-area">{% for key, c in content.items() %}
+<section id="{{key}}" class="lesson" hidden>
+  <div class="lesson-title"><div><div class="eyebrow">NETWORK SIMULATOR / 0{{loop.index}}</div><h2>{{c[0]}} architecture</h2><p>{{c[1]}}</p></div><span class="simulation-pill"><i></i> LIVE SIMULATION</span></div>
+  <div class="lab">
+    <article class="panel topology-panel"><div class="panel-head"><div><span class="kicker">TOPOLOGY VIEW</span><h3>Network map</h3></div><span class="demo-label">● SIMULATED</span></div>
+      <div class="svg-stage"><svg viewBox="0 0 400 360" role="group" aria-label="{{c[0]}} network diagram"></svg></div>
+      <div class="legend"><span><i class="legend-online"></i> Online node</span><span><i class="legend-failed"></i> Failed node</span><span><i class="legend-link"></i> Connection</span></div>
+      <p class="map-hint">Select a node in the map to choose it for an experiment.</p>
+    </article>
+    <article class="panel control-panel"><div class="panel-head"><div><span class="kicker">EXPERIMENT CONTROLS</span><h3>Run a simulation</h3></div><span class="control-glyph">⌘</span></div>
+      <div class="selectors"><label>Selected node<select class="a" aria-label="Selected node"></select></label>{% if key != 'centralized' %}<label>Target node<select class="b" aria-label="Target node"></select></label>{% endif %}</div>
+      <div class="control-section"><span class="kicker">ACTIONS</span><div class="controls">
+        <button class="primary-action" data-do="send">{{'Send request' if key=='centralized' else 'Send message'}} ↗</button>
+        {% if key=='decentralized' %}<button class="secondary-action" data-do="consensus">Run consensus ◎</button>{% endif %}
+        {% if key=='distributed' %}<button class="secondary-action" data-do="task">Distribute task ⇄</button>{% endif %}
+        <button data-do="add">＋ Add node</button><button data-do="remove">− Remove selected</button><button data-do="toggle">◉ Fail / recover</button>
+        {% if key=='centralized' %}<button class="warning-action" data-do="server">⚡ Fail / recover server</button>{% endif %}
+      </div></div>
+      <div class="toolbar"><button class="pause" type="button">Ⅱ Pause</button><button class="reset" type="button">↺ Reset simulation</button></div>
+      <div class="status-box"><i class="status-light"></i><p class="status" aria-live="polite">Preparing network…</p></div>
+      <div class="metrics"><div><strong class="metric-total">—</strong><span>Total nodes</span></div><div><strong class="metric-online">—</strong><span>Online</span></div><div><strong class="metric-failed">—</strong><span>Failed</span></div></div>
+      <div class="log-panel"><div class="log-head"><span class="kicker">EVENT TIMELINE</span><span>LIVE OUTPUT</span></div><ol class="log" aria-live="polite"><li>Simulation is ready. Choose an action.</li></ol><p class="parts"></p></div>
+    </article>
+  </div>
+  <div class="lesson-details"><article class="detail-card"><span class="kicker">UNDERSTAND THE MODEL</span><h3>How it works</h3>{% for q,a in c[2] %}<div class="qa"><h4>{{q}}</h4><p>{{a}}</p></div>{% endfor %}</article><article class="detail-card"><span class="kicker">REAL-WORLD CONTEXT</span><h3>Examples</h3><p>{{c[3]}}</p><div class="note">Examples illustrate broad architecture patterns; implementations can differ.</div></article><article class="detail-card"><span class="kicker">KEY TAKEAWAYS</span><h3>Characteristics</h3><ul>{% for r in c[4] %}<li>{{r}}</li>{% endfor %}</ul></article></div>
+</section>{% endfor %}</div>
+<section id="compare" class="compare"><div class="eyebrow">QUICK REFERENCE</div><h2>Compare the architectures</h2><div class="table-wrap"><table>{% for row in [('Feature','Centralized','Decentralized','Distributed'),('Authority','One central authority','Independent participants','Depends on system design'),('Processing','Usually coordinated centrally','Across independent peers','Across multiple machines'),('Failure impact','Central failure can stop service','Depends on peer connectivity','Depends on replication and recovery'),('Main focus','Who controls the system','How control is shared','Where work and data live'),('Example','Traditional client-server banking','Bitcoin network','Distributed database')] %}<tr>{% set head=loop.first %}{% for cell in row %}{% if head %}<th>{{cell}}</th>{% else %}<td>{{cell}}</td>{% endif %}{% endfor %}</tr>{% endfor %}</table></div><p class="insight"><strong>Remember:</strong> Decentralization describes control; distribution describes where data or processing happens. A system can be both.</p></section>
+</main>
+<footer><a class="brand" href="#"><span class="brand-mark">W3</span><span>WEB 3 <small>BLOCKCHAIN LEARNING LAB</small></span></a><span>Learn the architecture · Explore the technology · Ganesh Creations</span></footer>
+<script src="/static/app.js" defer></script></body></html>
