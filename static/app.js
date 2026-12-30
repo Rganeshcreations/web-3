@@ -18,17 +18,10 @@ function lab(root) {
       });
       pos[0] = [200, 180];
     } else if (mode === "decentralized") {
-      // Two visible peer communities, each around its own local coordinator.
-      const split = Math.ceil(nodes.length / 2);
-      const groups = [nodes.slice(0, split), nodes.slice(split)];
-      groups.forEach((group, index) => {
-        if (!group.length) return;
-        const centerX = index === 0 ? 105 : 295;
-        pos[group[0].id] = [centerX, 180];
-        group.slice(1).forEach((n, k) => {
-          const angle = -Math.PI / 2 + k * (Math.PI / Math.max(1, group.length - 1));
-          pos[n.id] = [centerX + 62 * Math.cos(angle), 180 + 105 * Math.sin(angle)];
-        });
+      // Keep Claude's original circular peer-to-peer presentation.
+      nodes.forEach((n, k) => {
+        const angle = 2 * Math.PI * k / nodes.length - Math.PI / 2;
+        pos[n.id] = [200 + 145 * Math.cos(angle), 180 + 135 * Math.sin(angle)];
       });
     } else {
       // Distributed nodes are spread across a grid to emphasize a shared mesh,
