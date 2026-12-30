@@ -38,7 +38,7 @@ function lab(root) {
     }
 
     for (const node of nodes) {
-      const selected = Number(A.value) === node.id || (B && Number(B.value) === node.id);
+      const selected = (A.value !== "" && Number(A.value) === node.id) || (B && B.value !== "" && Number(B.value) === node.id);
       const group = el("g", {
         class: (node.up ? "node" : "node off") + (selected ? " selected" : ""),
         tabindex: 0, role: "button",
