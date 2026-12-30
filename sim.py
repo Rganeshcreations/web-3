@@ -14,10 +14,37 @@ def name(s, i):
 def edges(s):
     ids = [n["id"] for n in s["nodes"]]
     if s["mode"] == "centralized":
+        # One central server is the only path between clients.
         return [[0, i] for i in ids if i]
-    found = {tuple(sorted((a, ids[(k + j) % len(ids)])))
-             for k, a in enumerate(ids) for j in (1, 2) if len(ids) > 1}
-    return sorted([list(e) for e in found if e[0] != e[1]])
+
+    if s["mode"] == "decentralized":
+        # Two independently governed peer groups, each with its own local
+        # coordinator. Cross-group peer links provide communication paths;
+        # neither group is a global controlling server.
+        if len(ids) < 2:
+            return []
+        split = (len(ids) + 1) // 2
+        left, right = ids[:split], ids[split:]
+        links = set()
+        for group in (left, right):
+            if group:
+                hub = group[0]
+                for peer in group[1:]:
+                    links.add(tuple(sorted((hub, peer))))
+        if len(left) > 1 and right:
+            for peer in left[1:]:
+                links.add(tuple(sorted((peer, right[0]))))
+        return [list(edge) for edge in sorted(links)]
+
+    # Distributed: a dense mesh. Each node has ring neighbours and
+    # additional cross-links, so work/data can travel across the network.
+    links = set()
+    for index, node_id in enumerate(ids):
+        for offset in (1, 2):
+            other = ids[(index + offset) % len(ids)]
+            if node_id != other:
+                links.add(tuple(sorted((node_id, other))))
+    return [list(edge) for edge in sorted(links)]
 
 def live(s):
     return [n["id"] for n in s["nodes"] if n["up"]]
