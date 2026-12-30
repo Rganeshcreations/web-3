@@ -9,13 +9,36 @@ function lab(root) {
   let data, pos = {}, run = 0, paused = false, busy = false;
   const label = i => root.id === "centralized" && i === 0 ? "Server" : "Node " + i;
   function draw() {
-    const { nodes } = data.state, hub = root.id === "centralized";
-    const ring = nodes.filter(n => !(hub && n.id === 0));
-    ring.forEach((n, k) => {
-      const t = 2 * Math.PI * k / ring.length - Math.PI / 2;
-      pos[n.id] = [200 + 145 * Math.cos(t), 180 + 135 * Math.sin(t)];
-    });
-    if (hub) pos[0] = [200, 180];
+    const { nodes } = data.state, mode = root.id, hub = mode === "centralized";
+    if (hub) {
+      const clients = nodes.filter(n => n.id !== 0);
+      clients.forEach((n, k) => {
+        const t = 2 * Math.PI * k / clients.length - Math.PI / 2;
+        pos[n.id] = [200 + 145 * Math.cos(t), 180 + 135 * Math.sin(t)];
+      });
+      pos[0] = [200, 180];
+    } else if (mode === "decentralized") {
+      // Two visible peer communities, each around its own local coordinator.
+      const split = Math.ceil(nodes.length / 2);
+      const groups = [nodes.slice(0, split), nodes.slice(split)];
+      groups.forEach((group, index) => {
+        if (!group.length) return;
+        const centerX = index === 0 ? 105 : 295;
+        pos[group[0].id] = [centerX, 180];
+        group.slice(1).forEach((n, k) => {
+          const angle = -Math.PI / 2 + k * (Math.PI / Math.max(1, group.length - 1));
+          pos[n.id] = [centerX + 62 * Math.cos(angle), 180 + 105 * Math.sin(angle)];
+        });
+      });
+    } else {
+      // Distributed nodes are spread across a grid to emphasize a shared mesh,
+      // rather than the two-cluster layout used by the decentralized model.
+      const columns = 3, rows = Math.ceil(nodes.length / columns);
+      nodes.forEach((n, k) => {
+        const col = k % columns, row = Math.floor(k / columns);
+        pos[n.id] = [75 + col * 125, rows === 1 ? 180 : 85 + row * (190 / (rows - 1))];
+      });
+    }
     const up = Object.fromEntries(nodes.map(n => [n.id, n.up]));
     svg.innerHTML = "";
     for (const [a, b] of data.edges)
