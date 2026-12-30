@@ -48,7 +48,7 @@ def start(mode):
 def act():
     try:
         d = request.get_json()
-        if d["state"]["mode"] not in sim.MODES or len(d["state"]["nodes"]) > 10:
+        if d["state"]["mode"] not in sim.MODES or len(d["state"]["nodes"]) > 20:
             raise ValueError
         return view(*sim.act(d["state"], d["action"], d.get("a"), d.get("b")))
     except (KeyError, TypeError, ValueError, StopIteration):
