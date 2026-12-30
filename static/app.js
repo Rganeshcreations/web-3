@@ -19,14 +19,42 @@ function lab(root) {
 
   function draw() {
     const { nodes } = data.state;
-    const hub = root.id === "centralized";
-    const ring = nodes.filter(node => !(hub && node.id === 0));
+    const mode = root.id;
     pos = {};
-    ring.forEach((node, index) => {
-      const angle = 2 * Math.PI * index / ring.length - Math.PI / 2;
-      pos[node.id] = [200 + 145 * Math.cos(angle), 180 + 135 * Math.sin(angle)];
-    });
-    if (hub) pos[0] = [200, 180];
+    if (mode === "centralized") {
+      const clients = nodes.filter(node => node.id !== 0);
+      clients.forEach((node, index) => {
+        const angle = 2 * Math.PI * index / clients.length - Math.PI / 2;
+        pos[node.id] = [200 + 145 * Math.cos(angle), 180 + 135 * Math.sin(angle)];
+      });
+      pos[0] = [200, 180];
+    } else if (mode === "decentralized") {
+      // Two visibly separate peer clusters joined by more than one connection.
+      const split = Math.ceil(nodes.length / 2);
+      const left = nodes.slice(0, split), right = nodes.slice(split);
+      const placeCluster = (group, centerX, hubSide) => {
+        group.forEach((node, index) => {
+          if (index === 0) pos[node.id] = [centerX, 180];
+          else {
+            const y = index % 2 === 1 ? 88 : 272;
+            const x = centerX + (hubSide === "left" ? -58 : 58);
+            pos[node.id] = [x, y];
+          }
+        });
+      };
+      placeCluster(left, 112, "left");
+      placeCluster(right, 288, "right");
+    } else {
+      // Distributed nodes form a mesh across the full canvas, not two clusters.
+      const columns = 3;
+      nodes.forEach((node, index) => {
+        const row = Math.floor(index / columns);
+        const column = index % columns;
+        const rows = Math.ceil(nodes.length / columns);
+        const y = rows === 1 ? 180 : 82 + row * (196 / (rows - 1));
+        pos[node.id] = [75 + column * 125, y];
+      });
+    }
 
     const up = Object.fromEntries(nodes.map(node => [node.id, node.up]));
     svg.innerHTML = "";
