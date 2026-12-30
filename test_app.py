@@ -43,3 +43,18 @@ def test_decentralized_reference_topology_has_four_hubs_and_spokes():
 
 def test_decentralized_and_distributed_use_different_topologies():
     assert sim.edges(sim.new("decentralized")) != sim.edges(sim.new("distributed"))
+
+def test_decentralized_sixteen_node_actions_are_accepted():
+    c = app.test_client()
+    state = c.get("/api/decentralized").json["state"]
+    assert len(state["nodes"]) == 16
+    response = c.post("/api/act", json={"state": state, "action": "toggle", "a": 4})
+    assert response.status_code == 200
+    assert response.json["state"]["nodes"][4]["up"] is False
+
+def test_api_rejects_more_than_twenty_nodes():
+    c = app.test_client()
+    state = c.get("/api/decentralized").json["state"]
+    state["nodes"] = state["nodes"] + [{"id": i, "up": True} for i in range(16, 21)]
+    response = c.post("/api/act", json={"state": state, "action": "toggle", "a": 4})
+    assert response.status_code == 400
