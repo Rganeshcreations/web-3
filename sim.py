@@ -12,43 +12,12 @@ def name(s, i):
     return "Server" if s["mode"] == "centralized" and i == 0 else f"Node {i}"
 
 def edges(s):
-    """Return a topology that reflects each architecture's distinct structure."""
     ids = [n["id"] for n in s["nodes"]]
     if s["mode"] == "centralized":
         return [[0, i] for i in ids if i]
-
-    if len(ids) < 2:
-        return []
-
-    if s["mode"] == "decentralized":
-        # Two peer clusters. Each has a local hub, but the hubs and
-        # selected peers are connected, so neither cluster controls the whole network.
-        split = (len(ids) + 1) // 2
-        groups = [ids[:split], ids[split:]]
-        links = set()
-        hubs = []
-        for group in groups:
-            if not group:
-                continue
-            hub = group[0]
-            hubs.append(hub)
-            for peer in group[1:]:
-                links.add(tuple(sorted((hub, peer))))
-        # Cross-cluster links are carried by multiple peers, not by one
-        # central backbone node. This keeps the clusters independently connected.
-        if len(groups) == 2:
-            for left_peer, right_peer in zip(groups[0][1:], groups[1][1:]):
-                links.add(tuple(sorted((left_peer, right_peer))))
-        return [list(edge) for edge in sorted(links)]
-
-    # Distributed: a mesh-like layout with ring links and cross-links.
-    links = set()
-    for index, node_id in enumerate(ids):
-        for offset in (1, 2):
-            other = ids[(index + offset) % len(ids)]
-            if node_id != other:
-                links.add(tuple(sorted((node_id, other))))
-    return [list(edge) for edge in sorted(links)]
+    found = {tuple(sorted((a, ids[(k + j) % len(ids)])))
+             for k, a in enumerate(ids) for j in (1, 2) if len(ids) > 1}
+    return sorted([list(e) for e in found if e[0] != e[1]])
 
 def live(s):
     return [n["id"] for n in s["nodes"] if n["up"]]
