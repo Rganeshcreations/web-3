@@ -18,10 +18,25 @@ function lab(root) {
       });
       pos[0] = [200, 180];
     } else if (mode === "decentralized") {
-      // Keep Claude's original circular peer-to-peer presentation.
-      nodes.forEach((n, k) => {
-        const angle = 2 * Math.PI * k / nodes.length - Math.PI / 2;
-        pos[n.id] = [200 + 145 * Math.cos(angle), 180 + 135 * Math.sin(angle)];
+      // Match the reference: four larger peer hubs, each surrounded by
+      // smaller spokes, with cross-links between the independent hubs.
+      const hubs = nodes.filter(n => n.id <= 3);
+      const leaves = nodes.filter(n => n.id > 3);
+      const centers = { 0: [120, 105], 1: [280, 105], 2: [120, 255], 3: [280, 255] };
+      const baseAngles = { 0: [200, 240, 280], 1: [-100, -60, -20], 2: [100, 140, 180], 3: [0, 40, 80] };
+      hubs.forEach(n => { pos[n.id] = centers[n.id] || [200, 180]; });
+      const hubIds = hubs.map(n => n.id);
+      const counts = {};
+      leaves.forEach(n => {
+        const parent = hubIds.length ? hubIds[(n.id - 4) % hubIds.length] : null;
+        if (parent === null) return;
+        const index = counts[parent] || 0;
+        counts[parent] = index + 1;
+        const angles = baseAngles[parent] || [0, 90, 180];
+        const degrees = angles[index] ?? (angles[index % angles.length] + 24 * Math.floor(index / angles.length));
+        const radians = degrees * Math.PI / 180;
+        const [cx, cy] = pos[parent];
+        pos[n.id] = [cx + 78 * Math.cos(radians), cy + 78 * Math.sin(radians)];
       });
     } else {
       // Distributed nodes are spread across a grid to emphasize a shared mesh,
@@ -37,11 +52,12 @@ function lab(root) {
     for (const [a, b] of data.edges)
       el("line", { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], class: up[a] && up[b] ? "link" : "link off" }, svg);
     for (const n of nodes) {
-      const g = el("g", { class: n.up ? "node" : "node off", tabindex: 0, role: "button",
+      const isPeerHub = root.id === "decentralized" && n.id <= 3;
+      const g = el("g", { class: (n.up ? "node" : "node off") + (isPeerHub ? " peer-hub" : ""), tabindex: 0, role: "button",
         "aria-label": `Select ${label(n.id)}, ${n.up ? "online" : "failed"}` }, svg);
       const [x, y] = pos[n.id];
-      el("circle", { cx: x, cy: y, r: hub && n.id === 0 ? 34 : 24 }, g);
-      el("text", { x, y: y + 4 }, g).textContent = label(n.id);
+      el("circle", { cx: x, cy: y, r: hub && n.id === 0 ? 34 : isPeerHub ? 18 : 10 }, g);
+      el("text", { x, y: y + 4 }, g).textContent = root.id === "decentralized" && !isPeerHub ? "" : label(n.id);
       el("text", { x, y: y + 17 }, g).textContent = n.up ? "" : "failed";
       g.onclick = () => { A.value = n.id; };
       g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); A.value = n.id; } };

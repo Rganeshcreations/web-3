@@ -5,7 +5,7 @@ import copy
 MODES = ("centralized", "decentralized", "distributed")
 
 def new(mode):
-    count = 5 if mode == "centralized" else 6   # id 0 is the central server
+    count = 5 if mode == "centralized" else 16 if mode == "decentralized" else 6   # id 0 is the central server
     return {"mode": mode, "nodes": [{"id": i, "up": True} for i in range(count)], "parts": []}
 
 def name(s, i):
@@ -18,10 +18,20 @@ def edges(s):
         return [[0, i] for i in ids if i]
 
     if s["mode"] == "decentralized":
-        # Preserve Claude's original peer-to-peer ring with local links.
-        found = {tuple(sorted((a, ids[(k + j) % len(ids)])))
-                 for k, a in enumerate(ids) for j in (1, 2) if len(ids) > 1}
-        return sorted([list(e) for e in found if e[0] != e[1]])
+        # Four peer hubs arranged as a square, each with its own spoke group.
+        # The hubs have multiple peer-to-peer links; there is no central server.
+        hubs = [i for i in ids if i <= 3]
+        leaves = [i for i in ids if i > 3]
+        links = set()
+        hub_links = ((0, 1), (0, 2), (1, 3), (2, 3), (1, 2))
+        for a, b in hub_links:
+            if a in hubs and b in hubs:
+                links.add((a, b))
+        for node_id in leaves:
+            if hubs:
+                parent = hubs[(node_id - 4) % len(hubs)]
+                links.add(tuple(sorted((parent, node_id))))
+        return [list(edge) for edge in sorted(links)]
 
     # Distributed: a denser mesh with additional cross-links.
     links = set()
@@ -76,8 +86,8 @@ def act(state, action, a=None, b=None):
     mode, ids, up = s["mode"], [n["id"] for n in s["nodes"]], live(s)
     central = mode == "centralized"
     if action == "add":
-        if len(ids) >= 10:
-            return s, [step("The limit is 10 nodes. Remove one first.")]
+        if len(ids) >= 20:
+            return s, [step("The limit is 20 nodes. Remove one first.")]
         i = max(ids) + 1
         s["nodes"].append({"id": i, "up": True})
         how = "It connects only to the server." if central else "It links to neighbouring peers."

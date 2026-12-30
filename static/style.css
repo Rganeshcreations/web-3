@@ -18,3 +18,8 @@ svg{width:100%}.controls{display:flex;flex-wrap:wrap;gap:8px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{border:1px solid #343a7a;padding:10px;text-align:left}
 @media(max-width:760px){.lab{grid-template-columns:1fr}.pick button{width:100%}}
 @media(prefers-reduced-motion:reduce){*,body::before{animation:none!important;transition:none!important}}
+
+/* Reference-inspired decentralized topology: white hub peers and cyan leaf peers. */
+.node.peer-hub circle{fill:#f7fbff;stroke:#f7fbff;stroke-width:3}
+.node.peer-hub text{fill:#0b1640;font-weight:700}
+.node.peer-hub.off circle{fill:#4a1830;stroke:#ff6b8a}
